@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4–6 Nefes</title>
+<style>
+html,body{height:100%;margin:0}
+body{
+  display:grid;place-items:center;
+  font-family:system-ui;
+  transition:background-color .3s linear;
+  background:#0b1020;color:#fff;
+}
+.card{
+  text-align:center;padding:24px;border-radius:18px;
+  background:rgba(255,255,255,.12);
+  backdrop-filter:blur(8px);
+}
+.phase{font-size:42px;font-weight:700}
+.count{font-size:64px;font-weight:800;margin:8px 0}
+.row{margin-top:12px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+button{padding:10px 14px;border-radius:12px;border:0;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="phase" id="phase">Hazır</div>
+  <div class="count" id="count">—</div>
+
+  <div class="row">
+    <button id="toggle">Başlat</button>
+    <label><input type="checkbox" id="phaseBeep" checked> Faz Bip</label>
+    <label><input type="checkbox" id="tickBeep"> Saniye Tik</label>
+  </div>
+
+  <div class="row">
+    Ses: <input type="range" id="vol" min="0" max="1" step="0.01" value="0.05">
+  </div>
+
+  <div style="font-size:12px;margin-top:8px">
+    4 sn AL — 6 sn VER • Space: başlat/durdur
+  </div>
+</div>
+
+<script>
+const INHALE=4, EXHALE=6;
+const colors={ready:"#0b1020",inhale:"#0f4c81",exhale:"#0f6a4b"};
+
+const phaseEl=document.getElementById("phase");
+const countEl=document.getElementById("count");
+const toggleBtn=document.getElementById("toggle");
+
+const phaseBeep=document.getElementById("phaseBeep");
+const tickBeep=document.getElementById("tickBeep");
+const volSlider=document.getElementById("vol");
+
+let ctx=null;
+function ensureAudio(){
+  if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)();
+}
+
+function beep(freq=880,dur=120){
+  if(!ctx) return;
+  const t=ctx.currentTime;
+  const osc=ctx.createOscillator();
+  const gain=ctx.createGain();
+
+  osc.frequency.value=freq;
+  gain.gain.value=volSlider.value;
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+
+  osc.start(t);
+  osc.stop(t+dur/1000);
+}
+
+function setBg(c){document.body.style.backgroundColor=c}
+
+async function step(name,seconds,color){
+  phaseEl.textContent=name;
+  setBg(color);
+
+  if(phaseBeep.checked) beep(name==="AL"?880:660,160);
+
+  for(let s=seconds;s>=1;s--){
+    if(!running) return;
+    countEl.textContent=s;
+
+    if(tickBeep.checked) beep(1200,40);
+
+    await new Promise(r=>timer=setTimeout(r,1000));
+  }
+}
+
+let running=false,timer=null;
+
+async function loop(){
+  while(running){
+    await step("AL",INHALE,colors.inhale);
+    if(!running)break;
+    await step("VER",EXHALE,colors.exhale);
+  }
+}
+
+function start(){
+  ensureAudio();
+  running=true;
+  toggleBtn.textContent="Durdur";
+  loop();
+}
+
+function stop(){
+  running=false;
+  clearTimeout(timer);
+  toggleBtn.textContent="Başlat";
+  phaseEl.textContent="Durdu";
+  countEl.textContent="—";
+  setBg(colors.ready);
+}
+
+function toggle(){running?stop():start()}
+
+toggleBtn.onclick=toggle;
+document.addEventListener("keydown",e=>{
+  if(e.code==="Space"){e.preventDefault();toggle()}
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Psikolojik Ölçekler</title>
+    <style>
+      :root {
+        --bg: #f3f6fb;
+        --panel: #ffffff;
+        --panel2: #e9eef5;
+        --muted: #64748b;
+        --text: #0f172a;
+        --line: #cbd5e1;
+        --accent: #2563eb;
+        --accentSoft: rgba(37, 99, 235, 0.1);
+        --success: #166534;
+        --successSoft: rgba(22, 101, 52, 0.1);
+        --tab: #dbe7f3;
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+
+      body {
+        margin: 0;
+        font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+        background: linear-gradient(180deg, #f8fbff, #eef4fb 25%, #dde7f2);
+        color: var(--text);
+      }
+
+      .wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 18px;
+      }
+
+      .topbar {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 28px;
+        letter-spacing: 0.2px;
+      }
+
+      .sub {
+        color: var(--muted);
+        margin-top: 6px;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .toolbar {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      button,
+      .btn {
+        border: 1px solid var(--line);
+        background: var(--panel2);
+        color: var(--text);
+        padding: 10px 14px;
+        border-radius: 12px;
+        cursor: pointer;
+        font-weight: 700;
+        transition: 0.15s ease;
+      }
+
+      button:hover,
+      .btn:hover { filter: brightness(1.03); }
+
+      .tabs {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 18px 0 14px 0;
+      }
+
+      .tab {
+        background: var(--tab);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 10px 14px;
+        color: var(--text);
+      }
+
+      .tab.active {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+
+      .panel {
+        display: none;
+        background: rgba(255, 255, 255, 0.76);
+        border: 1px solid rgba(203, 213, 225, 0.95);
+        border-radius: 20px;
+        padding: 18px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+      }
+
+      .panel.active { display: block; }
+
+      .panel-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+      }
+
+      .title {
+        font-size: 24px;
+        font-weight: 800;
+      }
+
+      .desc {
+        color: var(--muted);
+        max-width: 900px;
+        line-height: 1.55;
+      }
+
+      .meta {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(220px, 1fr));
+        gap: 12px;
+        margin: 10px 0 16px;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        background: #fff;
+        border: 1.5px solid var(--line);
+        padding: 12px;
+        border-radius: 14px;
+      }
+
+      .field strong {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .field input {
+        background: #fff;
+        border: 1.5px solid var(--line);
+        outline: none;
+        color: var(--text);
+        width: 100%;
+        padding: 11px 12px;
+        border-radius: 10px;
+        font-size: 14px;
+      }
+
+      .field input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      }
+
+      .score {
+        background: var(--successSoft);
+        border: 1px solid var(--success);
+        color: #0d3f1f;
+        padding: 10px 14px;
+        border-radius: 14px;
+        font-weight: 800;
+      }
+
+      .section-note {
+        margin: 0 0 14px;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      .question-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .question-card {
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        overflow: hidden;
+      }
+
+      .q-top {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--line);
+        background: #f8fbff;
+      }
+
+      .q-no {
+        min-width: 34px;
+        height: 34px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--accentSoft);
+        border: 1px solid rgba(37, 99, 235, 0.22);
+        color: var(--accent);
+        font-weight: 800;
+      }
+
+      .q-text {
+        font-size: 18px;
+        line-height: 1.45;
+        font-weight: 700;
+      }
+
+      .q-options {
+        display: grid;
+      }
+
+      .opt-row {
+        border-top: 1px solid var(--line);
+      }
+
+      .opt-row:first-child { border-top: none; }
+
+      .opt-label {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        cursor: pointer;
+        line-height: 1.5;
+      }
+
+      .opt-label input {
+        width: 19px;
+        height: 19px;
+        margin: 0;
+        flex: 0 0 auto;
+      }
+
+      .opt-text {
+        font-size: 15px;
+      }
+
+      .opt-value {
+        margin-left: auto;
+        color: var(--muted);
+        font-size: 13px;
+        white-space: nowrap;
+      }
+
+      .opt-label:has(input:checked) {
+        background: rgba(37, 99, 235, 0.08);
+      }
+
+      .two-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+
+      .option {
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 12px;
+        background: rgba(255, 255, 255, 0.92);
+      }
+
+      .option-num {
+        font-weight: 800;
+        margin-bottom: 10px;
+        font-size: 18px;
+      }
+
+      .option-block {
+        display: grid;
+        gap: 8px;
+      }
+
+      .option-block label {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        cursor: pointer;
+        line-height: 1.5;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px 12px;
+        background: #fff;
+      }
+
+      .option-block label:has(input:checked) {
+        background: rgba(37, 99, 235, 0.08);
+        border-color: rgba(37, 99, 235, 0.35);
+      }
+
+      .selected-box {
+        margin-top: 16px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: rgba(255,255,255,0.88);
+        overflow: hidden;
+      }
+
+      .selected-head {
+        padding: 12px 14px;
+        font-weight: 800;
+        border-bottom: 1px solid var(--line);
+        background: #f8fbff;
+      }
+
+      .selected-list {
+        padding: 12px 14px;
+        display: grid;
+        gap: 10px;
+      }
+
+      .selected-empty {
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .selected-item {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px 12px;
+        background: #fff;
+        line-height: 1.5;
+      }
+
+      .selected-answer {
+        color: var(--success);
+        font-weight: 700;
+        margin-top: 4px;
+      }
+
+      .sticky-footer {
+        position: sticky;
+        bottom: 10px;
+        margin-top: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        background: rgba(255, 255, 255, 0.95);
+        padding: 12px 14px;
+        border: 1px solid rgba(203, 213, 225, 1);
+        border-radius: 16px;
+        backdrop-filter: blur(8px);
+      }
+
+      .tiny {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .print-only { display: none; }
+
+      .footer-signature {
+        margin-top: 28px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 13px;
+        padding: 14px 0 6px;
+      }
+
+      @media print {
+        .footer-signature {
+          color: #666;
+          font-size: 11px;
+          border-top: 1px solid #ccc;
+          margin-top: 18px;
+          padding-top: 8px;
+        }
+      }
+
+      @media (max-width: 900px) {
+        .wrap { padding: 12px; }
+        .topbar { align-items: stretch; }
+        .toolbar { width: 100%; }
+        .toolbar button { flex: 1 1 100%; }
+        .panel { padding: 12px; border-radius: 16px; }
+        .title { font-size: 20px; }
+        .desc, .section-note, .sub { font-size: 14px; }
+        .meta { grid-template-columns: 1fr; }
+        .two-col { grid-template-columns: 1fr; }
+        .q-text { font-size: 16px; }
+        .opt-label {
+          align-items: flex-start;
+          flex-wrap: wrap;
+        }
+        .opt-value {
+          width: 100%;
+          margin-left: 31px;
+          margin-top: -2px;
+        }
+        .sticky-footer { bottom: 0; padding: 10px 12px; }
+      }
+
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+
+      @media print {
+        html, body {
+          width: 210mm;
+          min-height: 297mm;
+          background: #fff;
+          color: #000;
+        }
+
+        .topbar, .tabs, .sticky-footer, .screen-only, .selected-box {
+          display: none !important;
+        }
+
+        .wrap {
+          max-width: none;
+          padding: 0;
+        }
+
+        .panel {
+          display: block !important;
+          background: #fff;
+          border: none;
+          padding: 0;
+          box-shadow: none;
+          page-break-after: always;
+        }
+
+        .panel:last-of-type {
+          page-break-after: auto;
+        }
+
+        .print-only {
+          display: block !important;
+        }
+
+        .panel-head {
+          margin-bottom: 10px;
+        }
+
+        .field, .field input, .score {
+          color: #000;
+          background: #fff;
+          border: 1px solid #444;
+          box-shadow: none;
+        }
+
+        .meta {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          margin-bottom: 12px;
+        }
+
+        .print-summary {
+          border: 1px solid #555;
+          border-radius: 12px;
+          padding: 12px;
+        }
+
+        .print-summary h3 {
+          margin: 0 0 10px 0;
+          font-size: 16px;
+        }
+
+        .print-item {
+          padding: 8px 0;
+          border-top: 1px solid #ccc;
+          line-height: 1.45;
+        }
+
+        .print-item:first-child { border-top: none; }
+
+        .print-answer {
+          font-weight: 700;
+          margin-top: 2px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="topbar">
+        <div>
+          <h1>Psikolojik Ölçekler</h1>
+          <div class="sub">
+            Seçimler sayfa yenilendiğinde sıfırlanır. Yazdırma/PDF çıktısında yalnızca işaretlenen cevaplar özet halinde gösterilir.
+          </div>
+        </div>
+        <div class="toolbar">
+          <button type="button" onclick="window.print()">Yazdır / PDF</button>
+          <button type="button" onclick="resetAll()">Tümünü Temizle</button>
+        </div>
+      </div>
+
+      <div id="panels"></div>
+    </div>
+
+    <script>
+      const forms = [
+        {
+          id: "automatic-thoughts",
+          shortTitle: "Otomatik Düşünceler",
+          title: "Otomatik Düşünceler Ölçeği",
+          description:
+            "Aşağıda kişilerin zaman zaman aklına gelen bazı düşünceler sıralanmıştır. Lütfen her birini okuyarak, bu düşüncelerin son bir hafta içinde aklınızdan ne kadar sıklıkla geçtiğini işaretleyiniz.",
+          metaFields: [
+            { id: "ba_name", label: "Hastanın Soyadı, Adı" },
+            { id: "ba_date", label: "Tarih" },
+          ],
+          scoreLabel: "Toplam puan",
+          type: "matrix",
+          columns: [
+            { label: "Hiç aklımdan geçmedi", short: "Hiç", value: 1 },
+            { label: "Ender olarak aklımdan geçti", short: "Ender", value: 2 },
+            { label: "Arada sırada aklımdan geçti", short: "Ara sıra", value: 3 },
+            { label: "Sık sık aklımdan geçti", short: "Sık sık", value: 4 },
+            { label: "Hep aklımdan geçti", short: "Her zaman", value: 5 },
+          ],
+          extraNote:
+            "Özgün formdaki sıklık eşleştirmesi: 1 = Hiç aklımdan geçmedi, 2 = Ender olarak aklımdan geçti, 3 = Arada sırada aklımdan geçti, 4 = Sık sık aklımdan geçti, 5 = Hep aklımdan geçti.",
+          items: [
+            "Tüm dünya bana karşıymış gibi geliyor",
+            "Hiçbir işe yaramıyorum",
+            "Neden hiç başarılı olamıyorum",
+            "Beni hiç kimse anlamıyor",
+            "Başkalarını düş kırıklığına uğrattığım oldu",
+            "Devam edebileceğimi sanmıyorum",
+            "Keşke daha iyi bir insan olsaydım",
+            "Öyle güçsüzüm ki...",
+            "Hayatım istediğim gibi gitmiyor",
+            "Kendimi düş kırıklığına uğrattım",
+            "Artık hiçbir şeyin tadı kalmadı",
+            "Artık dayanamıyacağım",
+            "Bir türlü harekete geçemiyorum",
+            "Neyim var benim",
+            "Keşke başka bir yerde olsaydım",
+            "Hiçbir şeyin iyi ucunu bir araya getiremiyorum",
+            "Kendimden nefret ediyorum",
+            "Değersiz bir insanım",
+            "Keşke birden yok olabilseydim",
+            "Ne zorum var benim",
+            "Hayatta hep kaybetmeye mahkûmum",
+            "Hayatım karmakarışık",
+            "Başarısızım",
+            "Hiçbir zaman başaramayacağım",
+            "Kendimi çok çaresiz hissediyorum",
+            "Bir şeylerin değişmesi gerek",
+            "Bende mutlaka bir bozukluk olmalı",
+            "Geleceğim kasvetli",
+            "Hiçbir şey için uğraşmaya değmez",
+            "Hiçbir şeyi bitiremiyorum",
+          ],
+        },
+        {
+          id: "anxiety-scale",
+          shortTitle: "Anksiyete Ölçeği",
+          title: "Anksiyete Ölçeği",
+          description: "",
+          metaFields: [
+            { id: "as_name", label: "Hastanın Soyadı, Adı" },
+            { id: "as_date", label: "Tarih" },
+          ],
+          scoreLabel: "Toplam puan",
+          type: "matrix",
+          columns: [
+            { label: "Hemen hemen hiç", short: "Hemen hemen hiç", value: 0 },
+            { label: "Bazen", short: "Bazen", value: 1 },
+            { label: "Sık sık", short: "Sık sık", value: 2 },
+          ],
+          items: [
+            "Yanlış yapacağım diye endişelenirim",
+            "Ağlayacak gibi olurum",
+            "Kendimi mutsuz hissederim",
+            "Karar vermekte güçlük çekerim",
+            "Sorunlarımla yüz yüze gelmek bana zor gelir",
+            "Çok fazla endişelenirim",
+            "Evde sinirlerim bozulur",
+            "Utangacım",
+            "Sıkıntılıyım",
+            "Aklımdan, engelleyemediğim önemsiz düşünceler geçer ve beni rahatsız eder",
+            "İşler beni endişelendirir",
+            "Ne yapacağıma karar vermekte zorluk çekerim",
+            "Kalbimin hızlı hızlı çarptığını fark ederim",
+            "Nedenini bilemediğim korkularım var",
+            "Ailem için endişelenirim",
+            "Ellerim titrer",
+            "Kötü bir şeyler olacak diye endişelenirim",
+            "Geceleri uykuya dalmakta güçlük çekerim",
+            "Karnımda bir rahatsızlık hissederim",
+            "Başkalarının benim hakkımda ne düşündükleri beni endişelendirir",
+          ],
+        },
+        {
+          id: "beck-anxiety",
+          shortTitle: "Beck Anksiyete",
+          title: "Beck Anksiyete Ölçeği",
+          description:
+            "Aşağıda insanların kaygılı ya da endişeli oldukları zamanlarda yaşadıkları bazı belirtiler verilmiştir. Bugün dahil son bir hafta içinde sizi ne kadar rahatsız ettiklerini işaretleyiniz.",
+          metaFields: [
+            { id: "bai_name", label: "Hastanın Soyadı, Adı" },
+            { id: "bai_date", label: "Tarih" },
+          ],
+          scoreLabel: "Toplam BAI puanı",
+          type: "matrix",
+          columns: [
+            { label: "Hiç", short: "Hiç", value: 0 },
+            { label: "Hafif düzeyde", short: "Hafif düzeyde", value: 1 },
+            { label: "Orta düzeyde", short: "Orta düzeyde", value: 2 },
+            { label: "Ciddi düzeyde", short: "Ciddi düzeyde", value: 3 },
+          ],
+          items: [
+            "Bedeninizin herhangi bir yerinde uyuşma veya karıncalanma",
+            "Sıcak / ateş basmaları",
+            "Bacaklarda halsizlik, titreme",
+            "Gevşeyememe",
+            "Çok kötü şeyler olacak korkusu",
+            "Baş dönmesi veya sersemlik",
+            "Kalp çarpıntısı",
+            "Dengeyi kaybetme duygusu",
+            "Dehşete kapılma",
+            "Sinirlilik",
+            "Boğuluyormuş gibi olma duygusu",
+            "Ellerde titreme",
+            "Titrek olma",
+            "Kontrolü kaybetme korkusu",
+            "Nefes almada güçlük",
+            "Ölüm korkusu",
+            "Korkuya kapılma",
+            "Midede hazımsızlık ya da rahatsızlık hissi",
+            "Baygınlık",
+            "Yüzün kızarması",
+            "Terleme (sıcaklığa bağlı olmayan)",
+          ],
+        },
+        {
+          id: "beck-depression",
+          shortTitle: "Beck Depresyon",
+          title: "Beck Depresyon Ölçeği",
+          description:
+            "Bu form son bir hafta içerisinde kendinizi nasıl hissettiğinizi araştırmaya yönelik 21 maddeden oluşmaktadır. Her maddenin karşısındaki dört cevabı dikkatlice okuduktan sonra, size en çok uyan yani sizin durumunuzu en iyi anlatanı işaretleyiniz.",
+          metaFields: [
+            { id: "bd_name", label: "Hastanın Soyadı, Adı" },
+            { id: "bd_date", label: "Tarih" },
+          ],
+          scoreLabel: "Toplam BECK-D puanı",
+          type: "grouped",
+          groups: [
+            { n: 1, options: ["(0) Üzgün ve sıkıntılı değilim.", "(1) Kendimi üzüntülü ve sıkıntılı hissediyorum.", "(2) Hep üzüntülü ve sıkıntılıyım. Bundan kurtulamıyorum.", "(3) O kadar üzgün ve sıkıntılıyım ki, artık dayanamıyorum."] },
+            { n: 2, options: ["(0) Gelecek hakkında umutsuz ve karamsar değilim.", "(1) Gelecek için karamsarım.", "(2) Gelecekten beklediğim hiçbir şey yok.", "(3) Gelecek hakkında umutsuzum ve sanki hiçbir şey düzelmeyecekmiş gibi geliyor."] },
+            { n: 3, options: ["(0) Kendimi başarısız bir kişi olarak görmüyorum.", "(1) Başkalarından daha başarısız olduğumu hissediyorum.", "(2) Geçmişe baktığımda başarısızlıklarla dolu olduğunu görüyorum.", "(3) Kendimi tümüyle başarısız bir insan olarak görüyorum."] },
+            { n: 4, options: ["(0) Her şeyden eskisi kadar zevk alıyorum.", "(1) Birçok şeyden eskiden olduğu gibi zevk alamıyorum.", "(2) Artık hiçbir şey bana tam anlamıyla zevk vermiyor.", "(3) Her şeyden sıkılıyorum."] },
+            { n: 5, options: ["(0) Kendimi herhangi bir biçimde suçlu hissetmiyorum.", "(1) Kendimi zaman zaman suçlu hissediyorum.", "(2) Çoğu zaman kendimi suçlu hissediyorum.", "(3) Kendimi her zaman suçlu hissediyorum."] },
+            { n: 6, options: ["(0) Kendimden memnunum.", "(1) Kendimden pek memnun değilim.", "(2) Kendime kızgınım.", "(3) Kendimden nefret ediyorum."] },
+            { n: 7, options: ["(0) Başkalarından daha kötü olduğumu sanmıyorum.", "(1) Hatalarım ve zayıf taraflarım olduğunu düşünüyorum.", "(2) Hatalarımdan dolayı kendimden utanıyorum.", "(3) Her şeyi yanlış yapıyormuşum gibi geliyor ve hep kendimi kabahatli buluyorum."] },
+            { n: 8, options: ["(0) Kendimi öldürmek gibi düşüncelerim yok.", "(1) Kimi zaman kendimi öldürmeyi düşündüğüm oluyor ama yapmıyorum.", "(2) Kendimi öldürmek isterdim.", "(3) Fırsatını bulsam kendimi öldürürdüm."] },
+            { n: 9, options: ["(0) İçimden ağlamak geldiği pek olmuyor.", "(1) Zaman zaman içimden ağlamak geliyor.", "(2) Çoğu zaman ağlıyorum.", "(3) Eskiden ağlayabilirdim ama şimdi istesem de ağlayamıyorum."] },
+            { n: 10, options: ["(0) Her zaman olduğumdan daha canı sıkkın ve sinirli değilim.", "(1) Eskisine oranla daha kolay canım sıkılıyor ve kızıyorum.", "(2) Her şeye canım sıkılıyor ve kendimi hep sinirli hissediyorum.", "(3) Canımı sıkan şeylere bile artık kızamıyorum."] },
+            { n: 11, options: ["(0) Başkalarıyla görüşme, konuşma isteğimi kaybetmedim.", "(1) Eskisi kadar insanlarla birlikte olmak istemiyorum.", "(2) Birileriyle görüşüp konuşmak hiç içimden gelmiyor.", "(3) Artık çevremde hiç kimseyi istemiyorum."] },
+            { n: 12, options: ["(0) Karar verirken eskisinden fazla güçlük çekmiyorum.", "(1) Eskiden olduğu kadar kolay karar veremiyorum.", "(2) Eskiye kıyasla karar vermekte çok güçlük çekiyorum.", "(3) Artık hiçbir konuda karar veremiyorum."] },
+            { n: 13, options: ["(0) Her zamankinden farklı göründüğümü sanmıyorum.", "(1) Aynada kendime her zamankinden kötü görünüyorum.", "(2) Aynaya baktığımda kendimi yaşlanmış ve çirkinleşmiş buluyorum.", "(3) Kendimi çok çirkin buluyorum."] },
+            { n: 14, options: ["(0) Eskisi kadar iyi iş güç yapabiliyorum.", "(1) Her zaman yaptığım işler şimdi gözümde büyüyor.", "(2) Ufacık bir işi bile kendimi çok zorlayarak yapabiliyorum.", "(3) Artık hiçbir iş yapamıyorum."] },
+            { n: 15, options: ["(0) Uykum her zamanki gibi.", "(1) Eskisi gibi uyuyamıyorum.", "(2) Her zamankinden 1–2 saat önce uyanıyorum ve kolay kolay tekrar uykuya dalamıyorum.", "(3) Sabahları çok erken uyanıyorum ve bir daha uyuyamıyorum."] },
+            { n: 16, options: ["(0) Kendimi her zamankinden yorgun hissetmiyorum.", "(1) Eskiye oranla daha çabuk yoruluyorum.", "(2) Her şey beni yoruyor.", "(3) Kendimi hiçbir şey yapamayacak kadar yorgun ve bitkin hissediyorum."] },
+            { n: 17, options: ["(0) İştahım her zamanki gibi.", "(1) Eskisinden daha iştahsızım.", "(2) İştahım çok azaldı.", "(3) Hiçbir şey yiyemiyorum."] },
+            { n: 18, options: ["(0) Son zamanlarda zayıflamadım.", "(1) Zayıflamaya çalışmadığım halde en az 2 Kg verdim.", "(2) Zayıflamaya çalışmadığım halde en az 4 Kg verdim.", "(3) Zayıflamaya çalışmadığım halde en az 6 Kg verdim."] },
+            { n: 19, options: ["(0) Sağlığımla ilgili kaygılarım yok.", "(1) Ağrılar, mide sancıları, kabızlık gibi şikayetlerim oluyor ve bunlar beni tasalandırıyor.", "(2) Sağlığımın bozulmasından çok kaygılanıyorum ve kafamı başka şeylere vermekte zorlanıyorum.", "(3) Sağlık durumum kafama o kadar takılıyor ki, başka hiçbir şey düşünemiyorum."] },
+            { n: 20, options: ["(0) Sekse karşı ilgimde herhangi bir değişiklik yok.", "(1) Eskisine oranla sekse ilgim az.", "(2) Cinsel isteğim çok azaldı.", "(3) Hiç cinsel istek duymuyorum."] },
+            { n: 21, options: ["(0) Cezalandırılması gereken şeyler yaptığımı sanmıyorum.", "(1) Yaptıklarımdan dolayı cezalandırılabileceğimi düşünüyorum.", "(2) Cezamı çekmeyi bekliyorum.", "(3) Sanki cezamı bulmuşum gibi geliyor."] },
+          ],
+        },
+      ];
+
+      function createTabs() {
+        const panels = document.getElementById("panels");
+
+        forms.forEach((form, idx) => {
+
+          const panel = document.createElement("section");
+          panel.className = "panel" + (idx === 0 ? " active" : "");
+          panel.id = form.id;
+
+          let metaHTML = "";
+          if (form.metaFields?.length) {
+            metaHTML =
+              `<div class="meta">` +
+              form.metaFields.map((f) => `
+                <div class="field">
+                  <strong>${f.label}</strong>
+                  <input type="text" id="${f.id}" />
+                </div>`).join("") +
+              `</div>`;
+          }
+
+          let bodyHTML = "";
+          if (form.type === "matrix") {
+            bodyHTML = `
+              ${form.extraNote ? `<p class="section-note">${form.extraNote}</p>` : ``}
+              <div class="question-list screen-only">
+                ${form.items.map((item, i) => `
+                  <div class="question-card">
+                    <div class="q-top">
+                      <div class="q-no">${i + 1}</div>
+                      <div class="q-text">${item}</div>
+                    </div>
+                    <div class="q-options">
+                      ${form.columns.map((c) => `
+                        <div class="opt-row">
+                          <label class="opt-label">
+                            <input type="radio"
+                              name="${form.id}_${i + 1}"
+                              value="${c.value}"
+                              data-form="${form.id}"
+                              data-question="${item.replace(/"/g, '&quot;')}"
+                              data-answer="${c.short.replace(/"/g, '&quot;')}"
+                            />
+                            <span class="opt-text">${c.label}</span>
+                            <span class="opt-value">${c.value} puan</span>
+                          </label>
+                        </div>`).join("")}
+                    </div>
+                  </div>`).join("")}
+              </div>`;
+          } else if (form.type === "grouped") {
+            bodyHTML = `
+              <div class="two-col screen-only">
+                ${form.groups.map((g) => `
+                  <div class="option">
+                    <div class="option-num">${g.n}</div>
+                    <div class="option-block">
+                      ${g.options.map((opt, oi) => `
+                        <label>
+                          <input type="radio"
+                            name="${form.id}_${g.n}"
+                            value="${oi}"
+                            data-form="${form.id}"
+                            data-question="Madde ${g.n}"
+                            data-answer="${opt.replace(/"/g, '&quot;')}"
+                          />
+                          <span>${opt}</span>
+                        </label>`).join("")}
+                    </div>
+                  </div>`).join("")}
+              </div>`;
+          }
+
+          panel.innerHTML = `
+            <div class="panel-head">
+              <div>
+                <div class="title">${form.title}</div>
+                ${form.description ? `<div class="desc">${form.description}</div>` : ``}
+              </div>
+              <div class="score" id="score_${form.id}">${form.scoreLabel}: 0</div>
+            </div>
+
+            ${metaHTML}
+            ${bodyHTML}
+
+            <div class="tabs" id="tabs_inner_${form.id}"></div>
+
+            <div class="selected-box">
+              <div class="selected-head">İşaretlediklerin</div>
+              <div class="selected-list" id="selected_${form.id}">
+                <div class="selected-empty">Değerlendirilmedi</div>
+              </div>
+            </div>
+
+            <div class="print-only print-summary" id="print_${form.id}">
+              <h3>İşaretlenen cevap özeti</h3>
+              <div class="selected-empty">Değerlendirilmedi</div>
+            </div>
+
+            <div class="footer-signature">S. Oğulcan Yozgat - Oggivium InterTechLabs</div>
+
+            <div class="sticky-footer">
+              <div class="tiny">Not: Mobil kullanım ve okunabilir çıktı için cevaplar kart yapısında gösterilir.</div>
+              <button type="button" onclick="resetForm('${form.id}')">Bu sekmeyi temizle</button>
+            </div>
+          `;
+
+          panels.appendChild(panel);
+
+          const innerTabWrap = panel.querySelector(`#tabs_inner_${form.id}`);
+          forms.forEach((f, j) => {
+            const t = document.createElement("button");
+            t.className = "tab" + (f.id === form.id ? " active" : "");
+            t.textContent = f.shortTitle;
+            t.onclick = () => {
+              const targetPanel = document.getElementById(f.id);
+              const targetBtn = targetPanel.querySelector(`.tabs .tab:nth-child(${j+1})`);
+              activate(f.id, targetBtn);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+            innerTabWrap.appendChild(t);
+          });
+        });
+      }
+
+      function activate(id) {
+        document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === id));
+        document.querySelectorAll(".tabs").forEach((group) => {
+          group.querySelectorAll(".tab").forEach((tab, index) => {
+            tab.classList.toggle("active", forms[index].id === id);
+          });
+        });
+      }
+
+      function computeScores() {
+        forms.forEach((form) => {
+          let total = 0;
+          document.querySelectorAll(`input[type="radio"][data-form="${form.id}"]:checked`).forEach((el) => {
+            total += Number(el.value || 0);
+          });
+          const scoreEl = document.getElementById(`score_${form.id}`);
+          if (scoreEl) scoreEl.textContent = `${form.scoreLabel}: ${total}`;
+        });
+      }
+
+      function renderSelections(formId) {
+        const selectedWrap = document.getElementById(`selected_${formId}`);
+        const printWrap = document.getElementById(`print_${formId}`);
+        const checked = [...document.querySelectorAll(`input[type="radio"][data-form="${formId}"]:checked`)];
+
+        if (!checked.length) {
+          selectedWrap.innerHTML = `<div class="selected-empty">Değerlendirilmedi</div>`;
+          printWrap.innerHTML = `<h3>İşaretlenen cevap özeti</h3><div class="selected-empty">Değerlendirilmedi</div>`;
+          return;
+        }
+
+        selectedWrap.innerHTML = checked.map((el, idx) => {
+          const q = el.dataset.question || `Madde ${idx + 1}`;
+          const a = el.dataset.answer || "";
+          const p = el.value;
+          return `
+            <div class="selected-item">
+              <div><strong>${q}</strong></div>
+              <div class="selected-answer">${a} (${p} puan)</div>
+            </div>`;
+        }).join("");
+
+        printWrap.innerHTML = `
+          <h3>İşaretlenen cevap özeti</h3>
+          ${checked.map((el, idx) => {
+            const q = el.dataset.question || `Madde ${idx + 1}`;
+            const a = el.dataset.answer || "";
+            const p = el.value;
+            return `
+              <div class="print-item">
+                <div>${q}</div>
+                <div class="print-answer">${a} (${p} puan)</div>
+              </div>`;
+          }).join("")}
+        `;
+      }
+
+      function renderAllSelections() {
+        forms.forEach((form) => renderSelections(form.id));
+      }
+
+      function bindEvents() {
+        document.querySelectorAll('input[type="radio"]').forEach((input) => {
+          input.addEventListener("change", () => {
+            computeScores();
+            renderSelections(input.dataset.form);
+          });
+        });
+      }
+
+      function resetForm(formId) {
+        if (!confirm("Bu sekmedeki tüm seçimler temizlensin mi?")) return;
+
+        document.querySelectorAll(`input[type="radio"][data-form="${formId}"]`).forEach((input) => {
+          input.checked = false;
+        });
+
+        const form = forms.find((f) => f.id === formId);
+        (form.metaFields || []).forEach((f) => {
+          const el = document.getElementById(f.id);
+          if (el) el.value = "";
+        });
+
+        computeScores();
+        renderSelections(formId);
+      }
+
+      function resetAll() {
+        if (!confirm("Tüm sekmelerdeki seçimler temizlensin mi?")) return;
+
+        forms.forEach((f) => {
+          document.querySelectorAll(`input[type="radio"][data-form="${f.id}"]`).forEach((input) => {
+            input.checked = false;
+          });
+          (f.metaFields || []).forEach((m) => {
+            const el = document.getElementById(m.id);
+            if (el) el.value = "";
+          });
+        });
+
+        computeScores();
+        renderAllSelections();
+      }
+
+      createTabs();
+      bindEvents();
+      computeScores();
+      renderAllSelections();
+    </script>
+  </body>
+</html>
